@@ -113,3 +113,10 @@ _Nothing recorded yet._
 | C2SD-T75 | 2026-11-10 | chore | closed | Crash recovery / fleet sync: commit the regenerated docs/USER_STORIES.md left uncommitted after other tickets closed elsewhere | — |
 | C2SD-T76 | 2026-11-10 | chore | closed | Adopt the shared docs-site pipeline: turn on GitHub Pages | — |
 | C2SD-T77 | 2026-11-17 | docs | closed | Update USER_STORIES.md | — |
+| C2SD-T78 | 2026-11-24 | fix | wont-do | Hunt the whole repo for real bugs with no time limit and fix every confirmed one | portfolio reset: open-ended bughunt loop; gameplay is complete |
+| C2SD-T79 | 2026-11-27 | feature | open | Current page text and images, the publish pipeline and the uploaded 3.0.0 file | — |
+| C2SD-T80 | 2026-11-27 | feature | open | docs/NEXUS_PAGE.md, README status and page screenshots match 3.0.0 | — |
+| C2SD-T81 | 2026-11-27 | feature | open | nexus.json, the auto-publish workflow and the live 3.0.0 upload | — |
+| C2SD-T82 | 2026-11-27 | docs | open | Add the C2SD-T73 held-key release fix to the 3.0.0 changelog in docs/NEXUS_PAGE.md and update README Status to say 3.0.0 is ready to publish | — |
+| C2SD-T83 | 2026-11-27 | docs | open | Take the in-game screenshots listed under Images in docs/NEXUS_PAGE.md and put them in assets/ with their links in the description | — |
+| C2SD-T84 | 2026-11-27 | chore | open | Once the owner has created the Nexus page: add nexus.json (modId, fileId) and .github/workflows/publish.yml as in Mods.RogueTrader.Overwatch, cut GitHub release v3.0.0 with dist/ShootDodge-3.0.0.zip and confirm the file is live | — |
