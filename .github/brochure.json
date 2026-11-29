@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "name": "ShootDodge",
+  "kind": "mod",
+  "tagline": "Max Payne 2's Shootdodge, in Night City, in first person.",
+  "summary": "ShootDodge is a Cyberpunk 2077 mod that recreates Max Payne 2's Shootdodge: press Shift and Space, V dives the way you hold, the world drops to 5% speed while your aim and fire stay at full pace, and V lands still shooting. It adds the bullet-time hourglass too.",
+  "pitchTitle": "Dive. Slow the world. Empty the magazine.",
+  "pitch": [
+    "Max Payne 2 made one move famous: leap sideways through a doorway while the world crawls and you put every round where you mean it. ShootDodge brings that move to V, in first person, with any ranged weapon.",
+    "Press **Shift + Space** and V launches in a low, flat leap in the direction you hold. The world slows to 5% while V, your mouse look and your weapon stay at full speed, so you draw, aim and fire at your normal pace while enemies barely move. Every headshot in the air is lethal. V lands on their feet with the dive's momentum and keeps shooting.",
+    "Around the dive sits Max Payne 2's bullet-time hourglass: a separate slow-motion mode that drains it, kills that refill it and turn the sand yellow, and a HUD in the corner of the screen. Once per save, V receives Max's coat, formal clothes and twin Lexington pistols, and Max Payne himself texts V's phone to explain how it all works.",
+    "It is Lua for Cyber Engine Tweaks plus one small redscript file. No archive files, no new meshes, no animation edits."
+  ],
+  "audience": [
+    { "title": "Max Payne fans", "text": "The Shootdodge, the hourglass and the noir narration, modelled on Max Payne 2 and checked against it." },
+    { "title": "Cyberpunk 2077 gunslingers", "text": "Turn every firefight into a slow-motion set piece with pistols, rifles, shotguns or LMGs." },
+    { "title": "Dual-wield players", "text": "With the base game's Double Trouble perk, both guns fire at full cadence while the world crawls." }
+  ],
+  "features": [
+    { "title": "The Shootdodge", "text": "**Shift + Space** dives V the way you hold, or straight ahead, from the ground with any ranged weapon. Plain Space is still a normal jump." },
+    { "title": "Slow world, fast V", "text": "The world drops to 0.05x while V and the weapon run at normal speed: instant draw, raise and aim, and full fire rate." },
+    { "title": "Lethal headshots mid-dive", "text": "While V is airborne every headshot kills an ordinary enemy outright. The bonus is removed the frame the dive ends." },
+    { "title": "Land and keep moving", "text": "V lands on their feet with the dive's momentum and control back at once, or tick the Max Payne 2 landing to lie and fire until you move." },
+    { "title": "The bullet-time hourglass", "text": "A separate Bullet Time mode that starts at 0.35x and deepens to 0.10x with kills. It drains the hourglass, refilled over time and by every kill, and is saved with your game." },
+    { "title": "Dive polish", "text": "A field-of-view pull-back, a whoosh and muffled music and ambience while you're in the air or in Bullet Time." },
+    { "title": "The Max Payne 2 loadout", "text": "Once per save, V gets the coat, shirt, trousers, shoes and two Militech Lexington pistols, all vanilla items, for male or female V." },
+    { "title": "A text from Max Payne", "text": "With Phone Extension installed, Max texts V a noir tutorial woven around 25 genuine lines from the games." },
+    { "title": "A full debug overlay", "text": "Every timing, speed and effect has a control in the CET overlay, with live readouts of state, meter and the last refused combo." }
+  ],
+  "stepsTitle": "From install to first dive",
+  "steps": [
+    { "title": "Install the requirements", "text": "Cyber Engine Tweaks and redscript are required. Phone Extension adds Max's text, and Input Loader gives Bullet Time its `/` key." },
+    { "title": "Add ShootDodge", "text": "Install `ShootDodge-<version>.zip` with Vortex, or extract it into the game folder." },
+    { "title": "Tick Enabled", "text": "Open the CET overlay, find the **ShootDodge** window and tick **Enabled**. It starts disabled each session." },
+    { "title": "Shift + Space", "text": "Hold a direction, press both, and start shooting." }
+  ],
+  "quickstart": {
+    "title": "Package it from source",
+    "text": "There is no compile step; redscript compiles the one `.reds` file at game start.",
+    "lang": "powershell",
+    "code": "git clone https://github.com/mindattic/Mods.Cyberpunk2077.ShootDodge.git\ncd Mods.Cyberpunk2077.ShootDodge\npowershell -ExecutionPolicy Bypass -File tools/package.ps1"
+  },
+  "stack": ["Lua", "Cyber Engine Tweaks", "redscript", "Cyberpunk 2077", "Vortex"],
+  "ecosystem": {
+    "title": "One of the MindAttic game mods",
+    "text": "ShootDodge sits alongside WebSlinger, the other MindAttic Cyberpunk 2077 mod, and the studio's GTFO and MechWarrior 5 work. Each is built from its own repo and released on its own.",
+    "related": [
+      { "name": "Mods.Cyberpunk2077.WebSlinger", "text": "Spider-Man 2 traversal for V" },
+      { "name": "Mods.MechWarrior5.SaveEditor", "text": "Save editor for MechWarrior 5" },
+      { "name": "Mods.GTFO.EZ.AbsurdMoves", "text": "Bullet time and dodges for GTFO" }
+    ]
+  },
+  "status": {
+    "stage": "In development",
+    "headline": "3.0.0 is built; the Nexus release is next",
+    "text": "Every gameplay ticket is in and the Max Payne 2 alignment pass is done. The 3.0.0 zip is built; what is left is the in-game checklist, the Nexus page and the upload.",
+    "milestone": "ShootDodge 3.0.0 on Nexus, working: the file live on its Nexus Mods page and the in-game checklist passed on the published build."
+  },
+  "callToAction": "Take the dive"
+}
