@@ -10,6 +10,8 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+In `docs/ECOSYSTEM.md` (the workspace's source), this repo is a product in the Mods family, a standalone Cyberpunk 2077 mod; no Cyberpunk shared kit exists.
+
 ShootDodge is a Cyber Engine Tweaks (Lua) mod for Cyberpunk 2077, with a little redscript, that recreates Max
 Payne 2's Shootdodge and bullet-time hourglass in first person. Shift + Space dives V in a low flat leap while the
 world slows to 5% and V, her aim and her weapon stay at full speed; a separate Bullet Time mode runs off an
@@ -92,6 +94,7 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 - The zip is built from the git index by the pre-commit hook (C2SD-LAW-5).
 
 ## 6. Interfaces and dependencies
+- **Platform (per `docs/ECOSYSTEM.md`):** shipping: the Nexus auto-publish workflow (C2SD-T84); the plan: MindAttic.Tickets.
 - Cyber Engine Tweaks (logic and overlay), redscript (phone contact, Bullet Time key listener), Input Loader
   (the `/` action), Phone Extension and Codeware (the text, optional).
 - Mods.RogueTrader.Overwatch: the model for `nexus.json` and the publish workflow.
@@ -105,3 +108,4 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the overview, BIBLE, DESIGN, NEXUS_PAGE, TESTING and the ticket history; the finished mod is the 3.0.0 release. | MAT-T400 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 0 renamed, 0 buckets dissolved, 0 requires added, 0 platform re-points | MAT-T474 |
