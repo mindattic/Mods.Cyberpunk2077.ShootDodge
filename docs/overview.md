@@ -17,6 +17,12 @@ table. The Nexus Mods page text is ready in [`docs/NEXUS_PAGE.md`](docs/NEXUS_PA
 not published. Design notes and the Max Payne 2 research live in [`docs/DESIGN.md`](docs/DESIGN.md);
 [`docs/USER_STORIES.md`](docs/USER_STORIES.md) is the generated ticket log.
 
+## Scope
+
+The complete mod, every feature built and still to build, is written down in [`SPEC.md`](SPEC.md). The finish
+line, ShootDodge 3.0.0 on Nexus, is in [`RELEASE.md`](RELEASE.md): the gameplay is complete, so only the page and
+the upload remain.
+
 ## Requirements
 
 - Cyberpunk 2077 (PC).

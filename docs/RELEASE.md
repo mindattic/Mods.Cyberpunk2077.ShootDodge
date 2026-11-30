@@ -29,12 +29,13 @@ Shootdodge and bullet-time hourglass in first person.
 |---|---|---|---|
 | 900 | C2SD-T79 Nexus release | Current page text, the publish pipeline and the uploaded file | C2SD-T80 Nexus page current (990), C2SD-T81 Nexus publish (980) |
 
-One epic: the gameplay is finished; only shipping is left.
+One epic: the gameplay is finished; only shipping is left. This milestone is the finished mod; the whole product,
+built and to build, is in `docs/SPEC.md`.
 
 ## 5. Out of scope (not before this milestone)
-- New dive or bullet-time mechanics, animation edits, archive/mesh work (DESIGN "Open question: animation fidelity").
-- Building akimbo from scratch (C2SD-T28 research: use the game's own dual wield).
-- Open-ended "exhaustive bughunt" passes.
+- New dive or bullet-time mechanics: none are planned.
+- Permanent rejections (animation, mesh and archive edits, akimbo from scratch, third person, open-ended bughunts)
+  are on the spec's "Never in the product" list.
 
 ## 6. Current verified state
 - Gameplay C2SD-T4 to T16 plus later passes are implemented; 3.0.0 zip built by the pre-commit hook (C2SD-T70);
@@ -44,3 +45,4 @@ One epic: the gameplay is finished; only shipping is left.
 ## 7. Decision record
 - 2026-11-27 — charter drafted from README/DESIGN/NEXUS_PAGE/tickets; Legion vote: Approve, 6/7 answering, Plurality quorum; one dissent misread the NEW gap tasks as wont-do items, no change needed.
 - Triage: 1 open → wont-do 1 (C2SD-T78 bughunt); 3 new tasks (C2SD-T82 finalize page text, C2SD-T83 page screenshots, C2SD-T84 publish).
+- 2026-11-30 — MAT-T360 consolidation: 6 open → done 0, superseded 0, wont-do 0, kept 6; spec: built 24, active 3, next milestones 0 stories (MS-87 is the finished mod).
