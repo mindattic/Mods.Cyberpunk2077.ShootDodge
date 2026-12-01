@@ -108,4 +108,4 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the overview, BIBLE, DESIGN, NEXUS_PAGE, TESTING and the ticket history; the finished mod is the 3.0.0 release. | MAT-T400 |
-| 2026-11-30 | MAT-T462 source-to-sea pass: 0 renamed, 0 buckets dissolved, 0 requires added, 0 platform re-points | MAT-T474 |
+| 2026-11-30 | MAT-T462 single-source pass: 0 renamed, 0 buckets dissolved, 0 requires added, 0 platform re-points | MAT-T474 |
