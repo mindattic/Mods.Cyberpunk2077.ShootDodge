@@ -81,6 +81,9 @@ installation on (the default). Vortex's Cyberpunk 2077 extension installs this l
   - Fixed the start-up crash: the main menu is a game world with its own V, and the mod was
     already acting there. It now makes no game calls (time, inventory, phone, key listener, kill
     hook) until a real save is loaded and has settled for 1.5 seconds.
+  - Fixed a stuck Shift or Space: getting into a vehicle, opening a menu or a scene taking the controls
+    while holding either key no longer leaves it "held" (the game never sends that release), so the next
+    Space is not a surprise Shootdodge. Both the Lua side and the redscript Shift read let go.
 - **2.0.1:**
   - Fixed a crash on game start: the mod no longer touches the game's time system before a
     save is loaded (at boot or exit), only while V is in the world.

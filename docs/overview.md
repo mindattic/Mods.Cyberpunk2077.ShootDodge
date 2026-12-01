@@ -11,10 +11,11 @@ no new meshes, no animation edits.
 
 ## Status
 
-All the gameplay tickets (C2SD-T4 to C2SD-T16) are implemented. The mod has not been through the full
-in-game checklist yet: work through [`docs/TESTING.md`](docs/TESTING.md) and note each result in its
-table. The Nexus Mods page text is ready in [`docs/NEXUS_PAGE.md`](docs/NEXUS_PAGE.md) but the mod is
-not published. Design notes and the Max Payne 2 research live in [`docs/DESIGN.md`](docs/DESIGN.md);
+3.0.0 is ready to publish: every gameplay ticket is implemented, `dist/ShootDodge-3.0.0.zip` is built,
+and the Nexus Mods page text, changelog included, is ready in [`docs/NEXUS_PAGE.md`](docs/NEXUS_PAGE.md).
+It is not published yet (C2SD-T84 waits for the owner to create the page). Before uploading, play it
+once through [`docs/TESTING.md`](docs/TESTING.md) and note each result in its table: the build-up
+refactors (C2SD-T96, C2SD-T97, C2SD-T100) went into the 3.0.0 zip after its last in-game run. Design notes and the Max Payne 2 research live in [`docs/DESIGN.md`](docs/DESIGN.md);
 [`docs/USER_STORIES.md`](docs/USER_STORIES.md) is the generated ticket log.
 
 ## Scope
