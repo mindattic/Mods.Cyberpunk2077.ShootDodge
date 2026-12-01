@@ -781,7 +781,8 @@ Basis: the C2SD-T64 review of how MP2 plays, against what the mod did. Sources:
 Per-frame `PSMImpulse` pushes made V's movement jolt in game (a jaggy dive). T61 tried a steered
 glide, which overshot against the game's delayed impulses, so T63 removed every per-frame push: the dive is
 ONE launch impulse and then the game's own jump arc. The glide (`glideSec` 0), the slam (`slamSpeed` 0) and
-the direction lock (`lockGain` 0) are all off; their code and config remain but are inert.
+the direction lock (`lockGain` 0) were all switched off, and C2SD-T100 removed their code and config, with
+the landing slide drive (Prone `slideDrive`).
 
 **Landing rule (C2SD-T63, `DiveDriver.Update`).** Past lift-off, a landing counts only once V has come
 down (`wasFalling`: vertical speed below -0.5 m/s at some point) and is stopped vertically (vertical speed

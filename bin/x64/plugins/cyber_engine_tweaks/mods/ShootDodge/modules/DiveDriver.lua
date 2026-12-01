@@ -8,9 +8,8 @@
 --   3. queue ONE PSMImpulse on V: the game's own locomotion impulse, layered on the stock jump the
 --      same button press already starts (no custom animation; see docs/DESIGN.md). It folds in
 --      Dive's launchLift (-1.5 m/s, a low flat arc) and launchSpeed (8.5 m/s forward) (C2SD-T65).
--- After that the game's own jump arc carries V. C2SD-T61..T63: per-frame impulses jolt V in game,
--- so the mid-air glide, the slam and the direction lock are all disabled in Dive's config
--- (glideSec 0, slamSpeed 0, lockGain 0) and the per-frame calls below are inert. Every frame of
+-- After that the game's own jump arc carries V: per-frame impulses jolt V in game (C2SD-T61..T63),
+-- so the dive sends none (C2SD-T100 removed the disabled glide, slam and direction lock). Every frame of
 -- the dive it still drives the state machine, tracks the arc (a "dive arc" line goes to
 -- scripting.log when the dive ends, C2SD-T65) and ends the dive once V has landed. It never touches
 -- the camera or aim: V stays first person and free to look and shoot anywhere while flying.
@@ -57,8 +56,7 @@ end
 -- this (m/s, game time).
 local AIR_HEIGHT = 0.08
 local AIR_FALL_SPEED = 0.5
--- C2SD-T61/T62: below this vertical speed (m/s) V counts as stopped vertically (on the ground),
--- and mid-glide V can only land this close to (or below) the launch height (m).
+-- C2SD-T61/T62: below this vertical speed (m/s) V counts as stopped vertically (on the ground).
 local AIR_STILL_SPEED = 0.3
 -- C2SD-T63: stillness this long (s) counts as a landing even without a fall first.
 local LAND_STILL_SEC = 0.1
@@ -125,19 +123,14 @@ function DiveDriver.Update(machine, deltaTime)
     return
   end
 
-  -- Direction lock: estimate V's horizontal velocity from the frame's movement and push back
-  -- onto the locked line.
+  -- V's velocity from the frame's movement: vz for the landing rule, the horizontal part for the
+  -- landing record.
   local pos = PlayerGlue.WorldPosition(player)
   local vz = nil
   if pos and DiveDriver.lastPos and deltaTime and deltaTime > 0 then
     local vx = (pos.x - DiveDriver.lastPos.x) / deltaTime
     local vy = (pos.y - DiveDriver.lastPos.y) / deltaTime
     if pos.z and DiveDriver.lastPos.z then vz = (pos.z - DiveDriver.lastPos.z) / deltaTime end
-    -- C2SD-T63: per-frame pushes jolt V (jaggy dive), so the lock only runs if lockGain > 0.
-    if (dive.config.lockGain or 0) > 0 then
-      local cx, cy = dive:Correction(vx, vy)
-      if cx then queueImpulse(player, cx, cy, 0) end
-    end
     DiveDriver.lastVel = { x = vx, y = vy }
   end
   DiveDriver.lastPos = pos
@@ -175,9 +168,6 @@ function DiveDriver.Update(machine, deltaTime)
   if reason == nil then
     -- C2SD-T10: V has really left the ground -> AIRBORNE (once; refused harmlessly otherwise).
     if dive.leftGround and machine:Is("DIVING") then machine:Fire("launch", "left the ground") end
-    -- C2SD-T61 / C2SD-T63: float the low glide (open loop), then slam V down once it is over.
-    local px, py, pz = dive:AirImpulse(vz, deltaTime)
-    if px then queueImpulse(player, px, py, pz) end
     return
   end
 
@@ -195,10 +185,6 @@ function DiveDriver.Update(machine, deltaTime)
     machine:Fire("abort", "dive over: " .. reason)
     return
   end
-  -- C2SD-T49: hit the ground and stay there: cancel the leap's horizontal speed on impact.
-  local stop = dive.config.landingStop or 0
-  if vel and stop > 0 then queueImpulse(player, -vel.x * stop, -vel.y * stop, 0) end
-
   -- C2SD-T10: the landing. Every dive that lands goes prone, held input or not.
   DiveDriver.landingCount = DiveDriver.landingCount + 1
   local landing = {
@@ -207,7 +193,7 @@ function DiveDriver.Update(machine, deltaTime)
     moveHeld = moveHeld and true or false,
     moveMagnitude = moveMagnitude or 0,
     airTime = dive.airTime,
-    -- C2SD-T53: the slide that follows carries on along the dive line at the landing speed.
+    -- The dive line and the speed V landed with.
     dirX = dive.dirX, dirY = dive.dirY,
     speed = vel and math.sqrt(vel.x * vel.x + vel.y * vel.y) or 0,
     grazes = dive.grazes,

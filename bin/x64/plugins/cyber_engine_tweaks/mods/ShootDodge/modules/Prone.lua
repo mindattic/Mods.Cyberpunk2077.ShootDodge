@@ -37,10 +37,6 @@ Prone.defaults = {
   -- momentum through the game's own physics: no camera drop, no pushes, control back at once.
   slideSec = 0.15,
   slideEyeDrop = 0.0,
-  slideDrive = false,
-  -- Slide start speed (m/s): the landing speed, kept inside these bounds.
-  slideMinSpeed = 4.0,
-  slideMaxSpeed = 8.0,
 }
 
 -- Why PRONE asked to end, reported to the state machine and the overlay.
@@ -135,16 +131,6 @@ function Prone:Height()
   local eased = t * t * (3 - 2 * t)
   local drop = self.config.slide and self.config.slideEyeDrop or self.config.eyeDrop
   return -drop * eased
-end
-
--- C2SD-T53: the slide's target speed this frame (m/s) for a slide that started at `startSpeed`:
--- the start speed (kept within slideMin/MaxSpeed) draining linearly to 0 over slideSec. 0 when
--- not sliding.
-function Prone:SlideSpeed(startSpeed)
-  local cfg = self.config
-  if not (self.active and cfg.slide) or cfg.slideSec <= 0 then return 0 end
-  local v0 = math.max(cfg.slideMinSpeed, math.min(cfg.slideMaxSpeed, startSpeed or 0))
-  return v0 * math.max(0, 1 - self.elapsed / cfg.slideSec)
 end
 
 -- True while the camera still needs an offset applied (prone, or still coming back up).

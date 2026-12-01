@@ -105,8 +105,6 @@ registerForEvent("onInit", function()
   ProneDriver.isJumpHeld = function()
     return ShootDodge.combo ~= nil and ShootDodge.combo.jumpHeld == true
   end
-  -- C2SD-T53: the landing turns into a slide along the dive line at the landing speed.
-  ProneDriver.lastLanding = function() return DiveDriver.lastLanding end
   ShootDodge.machine:AddListener(ProneDriver.OnStateChange)
   -- C2SD-T56: lethal headshots on while DIVING/AIRBORNE, off the same frame the dive ends.
   ShootDodge.machine:AddListener(function(from, to)

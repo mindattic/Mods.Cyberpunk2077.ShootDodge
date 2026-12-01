@@ -96,7 +96,7 @@ Expected: V leaps backward.
 Expected: V leaps forward, then diagonally.
 
 **D5. Direction set at launch.** In the air, press other directions and the opposite direction.
-Expected: the line is set by the one launch push (C2SD-T63 turned the per-frame direction lock off, `lockGain` 0), so
+Expected: the line is set by the one launch push (C2SD-T63 turned the per-frame direction lock off; C2SD-T100 removed it), so
 pressing keys adds no push from the mod. Whatever small steering the game's own air control gives is not a failure.
 
 **D6. Free aim.** In the air, turn the camera and aim at something.
