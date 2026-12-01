@@ -203,4 +203,20 @@ function Input.Reset()
   if enabled ~= nil then d.enabled = enabled end -- Reset() re-enables; keep the user's toggle
 end
 
+
+-- C2SD-T97: this driver's section of the CET debug overlay (C2SD-T5/T51: the combo, what the last jump was); init.lua calls it in order.
+function Input.DrawOverlay(bulletTimeMode)
+  local combo = Input.detector
+  if combo then
+    -- C2SD-T51: the Shootdodge is Shift + Space.
+    ImGui.Text(string.format("Shift + Space = Shootdodge | Shift %s | move %.2f | detected %d",
+      combo.modifierHeld and "held" or "-", combo:MoveMagnitude(), combo.triggerCount))
+    -- C2SD-T38: Space alone dives while Bullet Time mode is on.
+    if bulletTimeMode then ImGui.Text("Space = Shootdodge (Bullet Time)") end
+    if combo.lastReject then
+      ImGui.Text(string.format("Last jump not a combo: %s", combo.lastReject.reason))
+    end
+  end
+end
+
 return Input

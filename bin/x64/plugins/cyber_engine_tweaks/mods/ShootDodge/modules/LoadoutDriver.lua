@@ -149,4 +149,19 @@ function LoadoutDriver.Update(deltaTime)
   end
 end
 
+
+-- C2SD-T97: this driver's section of the CET debug overlay (C2SD-T4: the Max Payne 2 loadout); init.lua calls it in order.
+function LoadoutDriver.DrawOverlay()
+  -- C2SD-T4: the Max Payne 2 loadout.
+  ImGui.Text(string.format("Loadout: %s | grants this run %d", LoadoutDriver.lastResult,
+    LoadoutDriver.grants))
+  if ImGui.Button("Check loadout now") then
+    local ok, err = pcall(LoadoutDriver.Check)
+    if not ok then LoadoutDriver.lastError = "grant: " .. tostring(err) end
+  end
+  if LoadoutDriver.lastError then
+    ImGui.Text(string.format("Loadout problem: %s", LoadoutDriver.lastError))
+  end
+end
+
 return LoadoutDriver

@@ -19,7 +19,6 @@ local DivePolishDriver = require("modules/DivePolishDriver")
 -- C2SD-T4: Max Payne 2's outfit + twin pistols, vanilla items, granted once per save.
 local LoadoutDriver = require("modules/LoadoutDriver")
 -- C2SD-T27: the once-per-save phone text thread from Max Payne (needs redscript + Phone Extension).
-local IntroMessage = require("modules/IntroMessage")
 local IntroMessageDriver = require("modules/IntroMessageDriver")
 -- C2SD-T56: every headshot is lethal while the dive is in the air.
 local HeadshotDriver = require("modules/HeadshotDriver")
@@ -276,177 +275,17 @@ registerForEvent("onDraw", function()
       machine.lastRejected.from))
   end
 
-  local combo = ShootDodge.combo
-  if combo then
-    -- C2SD-T51: the Shootdodge is Shift + Space.
-    ImGui.Text(string.format("Shift + Space = Shootdodge | Shift %s | move %.2f | detected %d",
-      combo.modifierHeld and "held" or "-", combo:MoveMagnitude(), combo.triggerCount))
-    -- C2SD-T38: Space alone dives while Bullet Time mode is on.
-    if MeterDriver.meter.mode then ImGui.Text("Space = Shootdodge (Bullet Time)") end
-    if combo.lastReject then
-      ImGui.Text(string.format("Last jump not a combo: %s", combo.lastReject.reason))
-    end
-  end
-  local dive = DiveDriver.dive
-  if dive.active then
-    ImGui.Text(string.format("Dive: locked dir %.2f, %.2f | air %.2fs", dive.dirX, dive.dirY,
-      dive.airTime))
-  elseif DiveDriver.lastEnd then
-    ImGui.Text(string.format("Last dive ended: %s", DiveDriver.lastEnd.reason))
-  end
-  if DiveDriver.lastError then
-    ImGui.Text(string.format("Dive problem: %s", DiveDriver.lastError))
-  end
-  -- C2SD-T10: one landing event per dive, with the held-movement flag at impact.
-  local landing = DiveDriver.lastLanding
-  ImGui.Text(string.format("Landings: %d%s", DiveDriver.landingCount,
-    landing and string.format(" | last #%d at %.2fs: movement %s (%.2f), air %.2fs, grazes %d",
-      landing.index, landing.time, landing.moveHeld and "held" or "not held",
-      landing.moveMagnitude, landing.airTime, landing.grazes) or ""))
-
-  -- C2SD-T11: prone status and the eye height.
-  local prone = ProneDriver.prone
-  ImGui.Text(string.format("Prone: %s | eye %.2f m | camera %s%s",
-    prone.active and string.format("down %.2fs", prone.elapsed) or "no", prone:Height(),
-    ProneDriver.cameraOk == nil and "-" or (ProneDriver.cameraOk and "ok" or "failed"),
-    ProneDriver.lastEnd and (" | last stand: " .. ProneDriver.lastEnd.reason) or ""))
-  -- C2SD-T68: MP2's landing as an option: lie on the floor firing until a fresh direction press.
-  -- Off (default) = land on your feet and keep the momentum.
-  local lie = ImGui.Checkbox("Max Payne 2 landing: lie down and fire until you move", not prone.config.slide)
-  prone.config.slide = not lie
-  local drop, dropChanged = ImGui.SliderFloat("Prone eye drop (m)", prone.config.eyeDrop, 0.0,
-    1.6, "%.2f")
-  if dropChanged then prone.config.eyeDrop = drop end
-  if ProneDriver.lastError then
-    ImGui.Text(string.format("Prone problem: %s", ProneDriver.lastError))
-  end
-  -- C2SD-T12: the get-up from prone.
-  local getUp = GetUpDriver.rules
-  if getUp.active then
-    ImGui.Text(string.format("Get-up: scrambling %.0f%%", getUp:Progress() * 100))
-  elseif getUp.watching then
-    ImGui.Text(getUp.heldAtImpact and "Get-up: movement held at impact, rising after the beat"
-      or "Get-up: waiting for a fresh move press")
-  end
-  ImGui.Text(string.format("Get-ups: %d%s", GetUpDriver.getUpCount,
-    GetUpDriver.lastStart and string.format(" | last at %.2fs: %s", GetUpDriver.lastStart.time,
-      GetUpDriver.lastStart.cause) or ""))
-  if GetUpDriver.lastError then
-    ImGui.Text(string.format("Get-up problem: %s", GetUpDriver.lastError))
-  end
-
-  -- C2SD-T8: bullet-time controls and live status.
-  local bt = BulletTimeDriver.rules
-  local btChanged
-  bt.config.enabled, btChanged = ImGui.Checkbox("Bullet-time", bt.config.enabled)
-  local factor
-  factor, btChanged = ImGui.SliderFloat("Time scale", bt.config.factor, bt.config.minFactor,
-    bt.config.maxFactor, "%.2f")
-  if btChanged then bt:SetFactor(factor) end
-  ImGui.Text(string.format("World time: %s%s",
-    bt.applied and string.format("%.2fx (slowed)", bt.applied) or "1.00x",
-    BulletTimeDriver.paused and " | game paused" or ""))
-  if BulletTimeDriver.lastError then
-    ImGui.Text(string.format("Bullet-time problem: %s", BulletTimeDriver.lastError))
-  end
-
-  -- C2SD-T9: aim/fire stay at normal speed while the world is slowed.
-  local ex = BulletTimeDriver.exemption
-  ex.config.exemptWeapon = ImGui.Checkbox("Weapon at normal speed (fire rate)",
-    ex.config.exemptWeapon)
-  ex.config.exemptPlayer = ImGui.Checkbox("All of V at normal speed (pad look; fall not slowed)",
-    ex.config.exemptPlayer)
-  -- C2SD-T30: weapons counts both hands while dual wielding (Double Trouble).
-  ImGui.Text(string.format("Exempt now: weapons %d | V %s",
-    ex:WeaponCount(), ex.player and "yes" or "no"))
-
-  -- C2SD-T15: the hourglass, exact values.
-  local meter = MeterDriver.meter
-  ImGui.Text(string.format("Meter: %.3f / %.3f (%.1f%%) | mode %s | yellow %.2f",
-    meter.level, meter.config.max, meter:Fraction() * 100, meter.mode and "ON" or "off",
-    meter.yellow))
-  ImGui.Text(string.format("Kills counted: %d%s | loaded from: %s", meter.kills,
-    meter.lastRefill and string.format(" (last +%.3f)", meter.lastRefill.amount) or "",
-    MeterDriver.restoredFrom or "-"))
-  if meter.lastModeEnd then
-    ImGui.Text(string.format("Bullet-time mode last ended: %s", meter.lastModeEnd))
-  end
-  if ImGui.Button(meter.mode and "Stop bullet-time mode" or "Start bullet-time mode") then
-    MeterDriver.ToggleMode(ShootDodge.enabled, machine)
-  end
-  ImGui.SameLine()
-  if ImGui.Button("Refill meter") then
-    meter:SetLevel(meter.config.max)
-    MeterDriver.Persist(true)
-  end
-  ImGui.SameLine()
-  if ImGui.Button("Empty meter") then
-    meter:SetLevel(0)
-    MeterDriver.Persist(true)
-  end
-  MeterDriver.hud.visible = ImGui.Checkbox("Hourglass HUD", MeterDriver.hud.visible)
-  -- C2SD-T37: the / route (Input Loader) and the last key press of either route.
-  ImGui.Text(string.format("Bullet Time key: %s | last: %s", BulletTimeKeyDriver.Status(),
-    BulletTimeKeyDriver.lastResult))
-  if BulletTimeKeyDriver.lastError then
-    ImGui.Text(string.format("Bullet Time key problem: %s", BulletTimeKeyDriver.lastError))
-  end
-  if MeterDriver.lastError then
-    ImGui.Text(string.format("Meter problem: %s", MeterDriver.lastError))
-  end
-  -- C2SD-T14: camera + audio polish, each effect switchable on its own.
-  local polish = DivePolishDriver.rules
-  local pcfg = polish.config
-  pcfg.fovEnabled = ImGui.Checkbox("FOV pull-back", pcfg.fovEnabled)
-  local pull, pullChanged = ImGui.SliderFloat("Pull-back (deg)", pcfg.fovPullBack, 0.0,
-    pcfg.maxPullBack, "%.1f")
-  if pullChanged then pcfg.fovPullBack = polish:ClampPullBack(pull) end
-  pcfg.whooshEnabled = ImGui.Checkbox("Whoosh on dive", pcfg.whooshEnabled)
-  local sounds = DivePolishDriver.sounds
-  local whooshName, whooshChanged = ImGui.InputText("Whoosh event", sounds.whoosh, 128)
-  if whooshChanged then sounds.whoosh = whooshName end
-  ImGui.SameLine()
-  if ImGui.Button("Play") then DivePolishDriver.PlayWhoosh(machine.clock) end
-  pcfg.audioEnabled = ImGui.Checkbox("Muffle music/ambience", pcfg.audioEnabled)
-  local keep, keepChanged = ImGui.SliderFloat("Music kept", pcfg.musicKeep, 0.0, 1.0, "%.2f")
-  if keepChanged then pcfg.musicKeep = polish.ClampKeep(keep) end
-  local onName, onChanged = ImGui.InputText("Low-pass on event", sounds.lowPassOn, 128)
-  if onChanged then sounds.lowPassOn = onName end
-  local offName, offChanged = ImGui.InputText("Low-pass off event", sounds.lowPassOff, 128)
-  if offChanged then sounds.lowPassOff = offName end
-  ImGui.Text(string.format("Polish: FOV %s | music %s | whooshes %d%s",
-    DivePolishDriver.appliedFov and string.format("%.1f (+%.1f)", DivePolishDriver.appliedFov,
-      polish.fov) or "normal",
-    DivePolishDriver.musicOriginal and string.format("ducked %d -> %d",
-      DivePolishDriver.musicOriginal, DivePolishDriver.musicDucked or 0) or "normal",
-    polish.whooshCount,
-    DivePolishDriver.lastWhoosh and string.format(" | last at %.2fs: %s",
-      DivePolishDriver.lastWhoosh.time, DivePolishDriver.lastWhoosh.event) or ""))
-  if DivePolishDriver.lastError then
-    ImGui.Text(string.format("Polish problem: %s", DivePolishDriver.lastError))
-  end
-  -- C2SD-T4: the Max Payne 2 loadout.
-  ImGui.Text(string.format("Loadout: %s | grants this run %d", LoadoutDriver.lastResult,
-    LoadoutDriver.grants))
-  if ImGui.Button("Check loadout now") then
-    local ok, err = pcall(LoadoutDriver.Check)
-    if not ok then LoadoutDriver.lastError = "grant: " .. tostring(err) end
-  end
-  if LoadoutDriver.lastError then
-    ImGui.Text(string.format("Loadout problem: %s", LoadoutDriver.lastError))
-  end
-  -- C2SD-T27: the phone text thread from Max Payne, kept here to re-read or re-send (testing).
-  ImGui.Text(string.format("Text from %s: %s", IntroMessage.sender, IntroMessageDriver.lastResult))
-  if ImGui.CollapsingHeader("Texts from " .. IntroMessage.sender) then
-    ImGui.TextWrapped(IntroMessage.FullText())
-    if ImGui.Button("Re-send to phone") then
-      local ok, err = pcall(IntroMessageDriver.Resend)
-      if not ok then IntroMessageDriver.lastError = "re-send: " .. tostring(err) end
-    end
-  end
-  if IntroMessageDriver.lastError then
-    ImGui.Text(string.format("Intro message problem: %s", IntroMessageDriver.lastError))
-  end
+  -- C2SD-T97: each driver draws its own section; this is only the order they appear in.
+  Input.DrawOverlay(MeterDriver.meter.mode == true)
+  DiveDriver.DrawOverlay()
+  ProneDriver.DrawOverlay()
+  GetUpDriver.DrawOverlay()
+  BulletTimeDriver.DrawOverlay()
+  MeterDriver.DrawOverlay(ShootDodge.enabled, machine)
+  BulletTimeKeyDriver.DrawOverlay()
+  DivePolishDriver.DrawOverlay(machine)
+  LoadoutDriver.DrawOverlay()
+  IntroMessageDriver.DrawOverlay()
   ImGui.TextWrapped("Dive, bullet-time, landing, prone shooting, get-up and dive polish.")
 
   ImGui.End()

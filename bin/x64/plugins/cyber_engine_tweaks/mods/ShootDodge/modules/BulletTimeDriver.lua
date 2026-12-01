@@ -246,4 +246,33 @@ function BulletTimeDriver.TimeScale()
   return BulletTimeDriver.rules:TimeScale()
 end
 
+
+-- C2SD-T97: this driver's section of the CET debug overlay (C2SD-T8/T9: bullet-time controls and the aim/fire exemption); init.lua calls it in order.
+function BulletTimeDriver.DrawOverlay()
+  -- C2SD-T8: bullet-time controls and live status.
+  local bt = BulletTimeDriver.rules
+  local btChanged
+  bt.config.enabled, btChanged = ImGui.Checkbox("Bullet-time", bt.config.enabled)
+  local factor
+  factor, btChanged = ImGui.SliderFloat("Time scale", bt.config.factor, bt.config.minFactor,
+    bt.config.maxFactor, "%.2f")
+  if btChanged then bt:SetFactor(factor) end
+  ImGui.Text(string.format("World time: %s%s",
+    bt.applied and string.format("%.2fx (slowed)", bt.applied) or "1.00x",
+    BulletTimeDriver.paused and " | game paused" or ""))
+  if BulletTimeDriver.lastError then
+    ImGui.Text(string.format("Bullet-time problem: %s", BulletTimeDriver.lastError))
+  end
+
+  -- C2SD-T9: aim/fire stay at normal speed while the world is slowed.
+  local ex = BulletTimeDriver.exemption
+  ex.config.exemptWeapon = ImGui.Checkbox("Weapon at normal speed (fire rate)",
+    ex.config.exemptWeapon)
+  ex.config.exemptPlayer = ImGui.Checkbox("All of V at normal speed (pad look; fall not slowed)",
+    ex.config.exemptPlayer)
+  -- C2SD-T30: weapons counts both hands while dual wielding (Double Trouble).
+  ImGui.Text(string.format("Exempt now: weapons %d | V %s",
+    ex:WeaponCount(), ex.player and "yes" or "no"))
+end
+
 return BulletTimeDriver

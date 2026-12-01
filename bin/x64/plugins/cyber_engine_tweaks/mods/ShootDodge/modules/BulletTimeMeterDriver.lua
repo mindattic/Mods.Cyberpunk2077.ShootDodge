@@ -259,4 +259,37 @@ function MeterDriver.DrawHud(paused)
   ImGui.End()
 end
 
+
+-- C2SD-T97: this driver's section of the CET debug overlay (C2SD-T15: the hourglass, exact values and its buttons); init.lua calls it in order.
+function MeterDriver.DrawOverlay(enabled, machine)
+  -- C2SD-T15: the hourglass, exact values.
+  local meter = MeterDriver.meter
+  ImGui.Text(string.format("Meter: %.3f / %.3f (%.1f%%) | mode %s | yellow %.2f",
+    meter.level, meter.config.max, meter:Fraction() * 100, meter.mode and "ON" or "off",
+    meter.yellow))
+  ImGui.Text(string.format("Kills counted: %d%s | loaded from: %s", meter.kills,
+    meter.lastRefill and string.format(" (last +%.3f)", meter.lastRefill.amount) or "",
+    MeterDriver.restoredFrom or "-"))
+  if meter.lastModeEnd then
+    ImGui.Text(string.format("Bullet-time mode last ended: %s", meter.lastModeEnd))
+  end
+  if ImGui.Button(meter.mode and "Stop bullet-time mode" or "Start bullet-time mode") then
+    MeterDriver.ToggleMode(enabled, machine)
+  end
+  ImGui.SameLine()
+  if ImGui.Button("Refill meter") then
+    meter:SetLevel(meter.config.max)
+    MeterDriver.Persist(true)
+  end
+  ImGui.SameLine()
+  if ImGui.Button("Empty meter") then
+    meter:SetLevel(0)
+    MeterDriver.Persist(true)
+  end
+  MeterDriver.hud.visible = ImGui.Checkbox("Hourglass HUD", MeterDriver.hud.visible)
+  if MeterDriver.lastError then
+    ImGui.Text(string.format("Meter problem: %s", MeterDriver.lastError))
+  end
+end
+
 return MeterDriver

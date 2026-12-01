@@ -235,4 +235,40 @@ function DivePolishDriver.Cancel()
   if wasMuffled or DivePolishDriver.musicOriginal ~= nil then unmuffle() end
 end
 
+
+-- C2SD-T97: this driver's section of the CET debug overlay (C2SD-T14: camera + audio polish, each effect switchable on its own); init.lua calls it in order.
+function DivePolishDriver.DrawOverlay(machine)
+  -- C2SD-T14: camera + audio polish, each effect switchable on its own.
+  local polish = DivePolishDriver.rules
+  local pcfg = polish.config
+  pcfg.fovEnabled = ImGui.Checkbox("FOV pull-back", pcfg.fovEnabled)
+  local pull, pullChanged = ImGui.SliderFloat("Pull-back (deg)", pcfg.fovPullBack, 0.0,
+    pcfg.maxPullBack, "%.1f")
+  if pullChanged then pcfg.fovPullBack = polish:ClampPullBack(pull) end
+  pcfg.whooshEnabled = ImGui.Checkbox("Whoosh on dive", pcfg.whooshEnabled)
+  local sounds = DivePolishDriver.sounds
+  local whooshName, whooshChanged = ImGui.InputText("Whoosh event", sounds.whoosh, 128)
+  if whooshChanged then sounds.whoosh = whooshName end
+  ImGui.SameLine()
+  if ImGui.Button("Play") then DivePolishDriver.PlayWhoosh(machine.clock) end
+  pcfg.audioEnabled = ImGui.Checkbox("Muffle music/ambience", pcfg.audioEnabled)
+  local keep, keepChanged = ImGui.SliderFloat("Music kept", pcfg.musicKeep, 0.0, 1.0, "%.2f")
+  if keepChanged then pcfg.musicKeep = polish.ClampKeep(keep) end
+  local onName, onChanged = ImGui.InputText("Low-pass on event", sounds.lowPassOn, 128)
+  if onChanged then sounds.lowPassOn = onName end
+  local offName, offChanged = ImGui.InputText("Low-pass off event", sounds.lowPassOff, 128)
+  if offChanged then sounds.lowPassOff = offName end
+  ImGui.Text(string.format("Polish: FOV %s | music %s | whooshes %d%s",
+    DivePolishDriver.appliedFov and string.format("%.1f (+%.1f)", DivePolishDriver.appliedFov,
+      polish.fov) or "normal",
+    DivePolishDriver.musicOriginal and string.format("ducked %d -> %d",
+      DivePolishDriver.musicOriginal, DivePolishDriver.musicDucked or 0) or "normal",
+    polish.whooshCount,
+    DivePolishDriver.lastWhoosh and string.format(" | last at %.2fs: %s",
+      DivePolishDriver.lastWhoosh.time, DivePolishDriver.lastWhoosh.event) or ""))
+  if DivePolishDriver.lastError then
+    ImGui.Text(string.format("Polish problem: %s", DivePolishDriver.lastError))
+  end
+end
+
 return DivePolishDriver

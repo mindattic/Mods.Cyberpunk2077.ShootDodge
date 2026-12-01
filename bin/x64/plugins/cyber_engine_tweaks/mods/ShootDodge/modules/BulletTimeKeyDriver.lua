@@ -73,4 +73,15 @@ function BulletTimeKeyDriver.Status()
     listening and "listening" or "no player yet", total or 0)
 end
 
+
+-- C2SD-T97: this driver's section of the CET debug overlay (C2SD-T37: the / route and the last key press of either route); init.lua calls it in order.
+function BulletTimeKeyDriver.DrawOverlay()
+  -- C2SD-T37: the / route (Input Loader) and the last key press of either route.
+  ImGui.Text(string.format("Bullet Time key: %s | last: %s", BulletTimeKeyDriver.Status(),
+    BulletTimeKeyDriver.lastResult))
+  if BulletTimeKeyDriver.lastError then
+    ImGui.Text(string.format("Bullet Time key problem: %s", BulletTimeKeyDriver.lastError))
+  end
+end
+
 return BulletTimeKeyDriver

@@ -120,4 +120,21 @@ function IntroMessageDriver.Update(deltaTime, paused)
   end
 end
 
+
+-- C2SD-T97: this driver's section of the CET debug overlay (C2SD-T27: the phone text thread, to re-read or re-send); init.lua calls it in order.
+function IntroMessageDriver.DrawOverlay()
+  -- C2SD-T27: the phone text thread from Max Payne, kept here to re-read or re-send (testing).
+  ImGui.Text(string.format("Text from %s: %s", IntroMessage.sender, IntroMessageDriver.lastResult))
+  if ImGui.CollapsingHeader("Texts from " .. IntroMessage.sender) then
+    ImGui.TextWrapped(IntroMessage.FullText())
+    if ImGui.Button("Re-send to phone") then
+      local ok, err = pcall(IntroMessageDriver.Resend)
+      if not ok then IntroMessageDriver.lastError = "re-send: " .. tostring(err) end
+    end
+  end
+  if IntroMessageDriver.lastError then
+    ImGui.Text(string.format("Intro message problem: %s", IntroMessageDriver.lastError))
+  end
+end
+
 return IntroMessageDriver

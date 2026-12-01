@@ -140,4 +140,23 @@ function GetUpDriver.Cancel()
   if wasActive then notify("done") end
 end
 
+
+-- C2SD-T97: this driver's section of the CET debug overlay (C2SD-T12: the get-up from prone); init.lua calls it in order.
+function GetUpDriver.DrawOverlay()
+  -- C2SD-T12: the get-up from prone.
+  local getUp = GetUpDriver.rules
+  if getUp.active then
+    ImGui.Text(string.format("Get-up: scrambling %.0f%%", getUp:Progress() * 100))
+  elseif getUp.watching then
+    ImGui.Text(getUp.heldAtImpact and "Get-up: movement held at impact, rising after the beat"
+      or "Get-up: waiting for a fresh move press")
+  end
+  ImGui.Text(string.format("Get-ups: %d%s", GetUpDriver.getUpCount,
+    GetUpDriver.lastStart and string.format(" | last at %.2fs: %s", GetUpDriver.lastStart.time,
+      GetUpDriver.lastStart.cause) or ""))
+  if GetUpDriver.lastError then
+    ImGui.Text(string.format("Get-up problem: %s", GetUpDriver.lastError))
+  end
+end
+
 return GetUpDriver

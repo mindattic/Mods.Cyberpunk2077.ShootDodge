@@ -170,4 +170,25 @@ function ProneDriver.Cancel()
   end
 end
 
+
+-- C2SD-T97: this driver's section of the CET debug overlay (C2SD-T11/T68: prone and the Max Payne 2 landing option); init.lua calls it in order.
+function ProneDriver.DrawOverlay()
+  -- C2SD-T11: prone status and the eye height.
+  local prone = ProneDriver.prone
+  ImGui.Text(string.format("Prone: %s | eye %.2f m | camera %s%s",
+    prone.active and string.format("down %.2fs", prone.elapsed) or "no", prone:Height(),
+    ProneDriver.cameraOk == nil and "-" or (ProneDriver.cameraOk and "ok" or "failed"),
+    ProneDriver.lastEnd and (" | last stand: " .. ProneDriver.lastEnd.reason) or ""))
+  -- C2SD-T68: MP2's landing as an option: lie on the floor firing until a fresh direction press.
+  -- Off (default) = land on your feet and keep the momentum.
+  local lie = ImGui.Checkbox("Max Payne 2 landing: lie down and fire until you move", not prone.config.slide)
+  prone.config.slide = not lie
+  local drop, dropChanged = ImGui.SliderFloat("Prone eye drop (m)", prone.config.eyeDrop, 0.0,
+    1.6, "%.2f")
+  if dropChanged then prone.config.eyeDrop = drop end
+  if ProneDriver.lastError then
+    ImGui.Text(string.format("Prone problem: %s", ProneDriver.lastError))
+  end
+end
+
 return ProneDriver

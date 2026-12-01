@@ -227,4 +227,25 @@ function DiveDriver.Cancel()
   DiveDriver.launchZ = nil
 end
 
+
+-- C2SD-T97: this driver's section of the CET debug overlay (C2SD-T7/T10: the dive and its landing); init.lua calls it in order.
+function DiveDriver.DrawOverlay()
+  local dive = DiveDriver.dive
+  if dive.active then
+    ImGui.Text(string.format("Dive: locked dir %.2f, %.2f | air %.2fs", dive.dirX, dive.dirY,
+      dive.airTime))
+  elseif DiveDriver.lastEnd then
+    ImGui.Text(string.format("Last dive ended: %s", DiveDriver.lastEnd.reason))
+  end
+  if DiveDriver.lastError then
+    ImGui.Text(string.format("Dive problem: %s", DiveDriver.lastError))
+  end
+  -- C2SD-T10: one landing event per dive, with the held-movement flag at impact.
+  local landing = DiveDriver.lastLanding
+  ImGui.Text(string.format("Landings: %d%s", DiveDriver.landingCount,
+    landing and string.format(" | last #%d at %.2fs: movement %s (%.2f), air %.2fs, grazes %d",
+      landing.index, landing.time, landing.moveHeld and "held" or "not held",
+      landing.moveMagnitude, landing.airTime, landing.grazes) or ""))
+end
+
 return DiveDriver
