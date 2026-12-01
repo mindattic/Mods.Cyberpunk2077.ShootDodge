@@ -20,6 +20,7 @@
 -- and `rules:Progress()` is the eased 0..1 rise, for a stance/pose layer to follow.
 
 local GetUp = require("modules/GetUp")
+local PlayerGlue = require("modules/PlayerGlue") -- C2SD-T96
 
 local GetUpDriver = {
   rules = GetUp.new(),
@@ -48,29 +49,10 @@ local function notify(phase, cause)
   end
 end
 
-local function cameraForward(player)
-  local ok, fwd = pcall(function() return Game.GetCameraSystem():GetActiveCameraForward() end)
-  if ok and fwd ~= nil then return fwd.x, fwd.y end
-  ok, fwd = pcall(function() return player:GetWorldForward() end)
-  if ok and fwd ~= nil then return fwd.x, fwd.y end
-  return nil, nil
-end
-
 local function queueImpulse(player, x, y, z)
-  local ok, err = pcall(function()
-    local evt = PSMImpulse.new()
-    evt.id = "impulse"
-    evt.impulse = Vector4.new(x, y, z, 0)
-    player:QueueEvent(evt)
-  end)
+  local ok, err = PlayerGlue.QueueImpulse(player, x, y, z)
   if not ok then GetUpDriver.lastError = "impulse: " .. tostring(err) end
   return ok
-end
-
-local function worldPosition(player)
-  local ok, pos = pcall(function() return player:GetWorldPosition() end)
-  if ok and pos ~= nil then return { x = pos.x, y = pos.y } end
-  return nil
 end
 
 -- Begin the scramble. From PRONE it fires getUp itself; when another mechanic already moved the
@@ -81,10 +63,10 @@ local function startGetUp(machine, cause)
   local player = Game.GetPlayer()
   local mx, my = GetUpDriver.moveAxes()
   local fx, fy = nil, nil
-  if player ~= nil then fx, fy = cameraForward(player) end
+  if player ~= nil then fx, fy = PlayerGlue.CameraForward(player) end
   local push = rules:Start(mx, my, fx, fy)
   if push and player ~= nil then queueImpulse(player, push.x, push.y, push.z) end
-  GetUpDriver.lastPos = player ~= nil and worldPosition(player) or nil
+  GetUpDriver.lastPos = player ~= nil and PlayerGlue.WorldPosition(player) or nil
   GetUpDriver.getUpSince = machine.enteredAt
   GetUpDriver.getUpCount = GetUpDriver.getUpCount + 1
   GetUpDriver.lastStart = { cause = cause, time = machine.clock }
@@ -105,7 +87,7 @@ local function updateScramble(machine, deltaTime)
   machine:Drive()
   local player = Game.GetPlayer()
   if player ~= nil then
-    local pos = worldPosition(player)
+    local pos = PlayerGlue.WorldPosition(player)
     if pos and GetUpDriver.lastPos and deltaTime and deltaTime > 0 then
       local vx = (pos.x - GetUpDriver.lastPos.x) / deltaTime
       local vy = (pos.y - GetUpDriver.lastPos.y) / deltaTime

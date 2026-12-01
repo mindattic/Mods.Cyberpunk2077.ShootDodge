@@ -25,6 +25,7 @@
 local BulletTime = require("modules/BulletTime")
 local Session = require("modules/Session") -- C2SD-T45
 local AimFireExemption = require("modules/AimFireExemption")
+local PlayerGlue = require("modules/PlayerGlue") -- C2SD-T96
 
 local REASON = "ShootDodgeBulletTime"
 
@@ -46,15 +47,6 @@ end
 local function isPaused()
   local ok, paused = pcall(function() return Game.GetSystemRequestsHandler():IsGamePaused() end)
   return ok and paused == true
-end
-
-local function isDead()
-  local ok, dead = pcall(function()
-    local player = Game.GetPlayer()
-    if player == nil then return true end
-    return player:IsDead()
-  end)
-  return ok and dead == true
 end
 
 local function setDilation(factor)
@@ -226,7 +218,7 @@ function BulletTimeDriver.Sync(machine, enabled)
   local ctx = {
     state = enabled and machine.state or "NONE",
     paused = paused,
-    dead = (BulletTime.slowStates[machine.state] or mode) and isDead() or false,
+    dead = (BulletTime.slowStates[machine.state] or mode) and PlayerGlue.IsDead() or false,
     diveSlow = meter == nil or meter:DiveSlowAllowed(),
     mode = mode,
     depth = meter ~= nil and meter.yellow or 0, -- C2SD-T66: kills deepen Bullet Time mode

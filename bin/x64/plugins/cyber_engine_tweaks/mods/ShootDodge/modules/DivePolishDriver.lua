@@ -16,6 +16,7 @@
 -- the ducked value (i.e. the player hasn't changed it since).
 
 local DivePolish = require("modules/DivePolish")
+local PlayerGlue = require("modules/PlayerGlue") -- C2SD-T96
 
 local RESTORE_FILE = "polish_restore.txt"
 local MUSIC_GROUP, MUSIC_VAR = "/audio/volume", "MusicVolume"
@@ -167,15 +168,6 @@ local function unmuffle()
   return restoreMusic()
 end
 
-local function isDead()
-  local ok, dead = pcall(function()
-    local player = Game.GetPlayer()
-    if player == nil then return true end
-    return player:IsDead()
-  end)
-  return ok and dead == true
-end
-
 -- Public ---------------------------------------------------------------------------------------
 
 -- onInit: undo a music duck a crash or CET reload left behind, then start clean.
@@ -219,7 +211,7 @@ function DivePolishDriver.Update(machine, enabled, deltaTime, paused)
     state = machine.state,
     enabled = enabled,
     paused = paused,
-    dead = DivePolish.diveStates[machine.state] == true and isDead(),
+    dead = DivePolish.diveStates[machine.state] == true and PlayerGlue.IsDead(),
     mode = DivePolishDriver.isBulletTimeMode() == true, -- C2SD-T67
   })
   if plan.fov ~= nil then

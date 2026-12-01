@@ -11,6 +11,7 @@
 local ComboDetector = require("modules/ComboDetector")
 local Session = require("modules/Session") -- C2SD-T45
 local WeaponGate = require("modules/WeaponGate")
+local PlayerGlue = require("modules/PlayerGlue") -- C2SD-T96
 
 local Input = {
   clock = 0,
@@ -24,88 +25,9 @@ local Input = {
   controlsInactive = false, -- C2SD-T73: last frame's on-foot-controls-inactive read
 }
 
--- Detailed locomotion states in which V is not standing on the ground. Looked up by name and
--- skipped when a game version lacks one, so a renamed state can never break detection.
-local AIRBORNE_STATE_NAMES = {
-  "Jump", "DoubleJump", "ChargeJump", "HoverJump", "Fall", "AirThrusters", "AirHover", "DodgeAir",
-}
-local airborneStates = nil
-
-local function buildAirborneStates()
-  local set = {}
-  for _, name in ipairs(AIRBORNE_STATE_NAMES) do
-    local ok, value = pcall(function() return EnumInt(gamePSMDetailedLocomotionStates[name]) end)
-    if ok and value ~= nil then set[value] = true end
-  end
-  return set
-end
-
-local function isGrounded(player)
-  local ok, grounded = pcall(function()
-    if airborneStates == nil then airborneStates = buildAirborneStates() end
-    local defs = GetAllBlackboardDefs().PlayerStateMachine
-    local bb = Game.GetBlackboardSystem():GetLocalInstanced(player:GetEntityID(), defs)
-    local state = bb:GetInt(defs.LocomotionDetailed)
-    return not airborneStates[state]
-  end)
-  -- If the lookup fails, don't silently disable the mod: assume grounded.
-  if not ok then return true end
-  return grounded
-end
-
--- Shared with the dive (C2SD-T7) so lift-off and landing use the same ground check as the combo.
-Input.IsGrounded = isGrounded
-
-local function isInVehicle(player)
-  local ok, vehicle = pcall(function() return Game.GetMountedVehicle(player) end)
-  return ok and vehicle ~= nil
-end
-
-local function enumName(enumType, value)
-  if value == nil then return nil end
-  local ok, name = pcall(function() return value.value end)
-  if ok and type(name) == "string" and name ~= "" then return name end
-  ok, name = pcall(function() return EnumValueToString(enumType, EnumInt(value)) end)
-  if ok and type(name) == "string" and name ~= "" then return name end
-  return nil
-end
-
--- gamedataItemType name of one weapon object, or nil when unknown.
-local function weaponType(weapon)
-  if weapon == nil then return nil end
-  local ok, name = pcall(function()
-    local itemID = weapon:GetItemID()
-    local t = enumName("gamedataItemType", RPGManager.GetItemType(itemID))
-    if t then return t end
-    local record = TweakDBInterface.GetItemRecord(ItemID.GetTDBID(itemID))
-    return enumName("gamedataItemType", record:ItemType():Type())
-  end)
-  if ok then return name end
-  return nil
-end
-
-local function entityKey(entity)
-  local ok, key = pcall(function() return tostring(entity:GetEntityID().hash) end)
-  if ok then return key end
-  return nil
-end
-
--- gamedataItemType names of the weapons in V's hands right now: the main (right-hand) weapon and,
--- C2SD-T30, the off-hand gun the 2.5 Double Trouble perk puts in AttachmentSlots.WeaponLeft
--- (ScriptedPuppet.GetWeaponLeft, nil when V holds one weapon). Either is nil when absent/unknown.
-local function equippedWeaponTypes(player)
-  local ok, right, left = pcall(function()
-    local main = ScriptedPuppet.GetWeaponRight(player)
-    if main == nil then main = GameObject.GetActiveWeapon(player) end
-    local leftOk, off = pcall(function() return ScriptedPuppet.GetWeaponLeft(player) end)
-    if not leftOk then off = nil end
-    -- GetActiveWeapon falls back to the left slot: the same gun is not a pair.
-    if main ~= nil and off ~= nil and entityKey(main) == entityKey(off) then off = nil end
-    return main, off
-  end)
-  if not ok then return nil, nil end
-  return weaponType(right), weaponType(left)
-end
+-- Shared with the dive (C2SD-T7) and prone so lift-off, landing and the combo use one ground check;
+-- the game reads live in modules/PlayerGlue.lua since C2SD-T96.
+Input.IsGrounded = PlayerGlue.IsGrounded
 
 -- C2SD-T13: result of the last weapon check ({ allowed = bool, label = string }).
 Input.weapon = nil
@@ -114,7 +36,7 @@ Input.weapon = nil
 -- C2SD-T30: while dual wielding both guns must pass the gate (WeaponGate.ClassifyPair).
 function Input.WeaponStatus(player)
   local right, left = nil, nil
-  if player ~= nil then right, left = equippedWeaponTypes(player) end
+  if player ~= nil then right, left = PlayerGlue.EquippedWeaponTypes(player) end
   local allowed, label = WeaponGate.ClassifyPair(right, left)
   Input.weapon = { allowed = allowed, label = label }
   return allowed, label
@@ -134,11 +56,11 @@ end
 
 -- The combo context at the instant jump is pressed.
 function Input.Context(player)
-  local blocked = player == nil or isInVehicle(player) or Input.isBlocked()
+  local blocked = player == nil or PlayerGlue.IsInVehicle(player) or Input.isBlocked()
   local weaponAllowed, weapon = Input.WeaponStatus(player)
   return {
     blocked = blocked,
-    grounded = player ~= nil and isGrounded(player) or false,
+    grounded = player ~= nil and PlayerGlue.IsGrounded(player) or false,
     weaponAllowed = weaponAllowed,
     weapon = weapon,
     bulletTime = Input.isBulletTimeMode() == true,
@@ -222,7 +144,7 @@ end
 local function onFootControlsInactive()
   local player = Game.GetPlayer()
   if player == nil then return true end
-  if isInVehicle(player) then return true end
+  if PlayerGlue.IsInVehicle(player) then return true end
   local okMenu, inMenu = pcall(function()
     local defs = GetAllBlackboardDefs().UI_System
     return Game.GetBlackboardSystem():Get(defs):GetBool(defs.IsInMenu)

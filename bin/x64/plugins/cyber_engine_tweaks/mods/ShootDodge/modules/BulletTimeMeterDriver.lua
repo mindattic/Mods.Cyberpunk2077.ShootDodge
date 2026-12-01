@@ -12,6 +12,7 @@
 local Meter = require("modules/BulletTimeMeter")
 local Session = require("modules/Session") -- C2SD-T45
 local BulletTimeDriver = require("modules/BulletTimeDriver")
+local PlayerGlue = require("modules/PlayerGlue") -- C2SD-T96
 
 local FACT = "shootdodge_bt_meter"
 
@@ -84,12 +85,6 @@ function MeterDriver.Restore()
   return true
 end
 
-local function entityKey(npc)
-  local ok, key = pcall(function() return tostring(npc:GetEntityID().hash) end)
-  if ok then return key end
-  return nil
-end
-
 local function killedByPlayer(evt)
   local ok, yes = pcall(function()
     local instigator = evt.instigator
@@ -102,7 +97,7 @@ end
 local function onDeath(npc, evt)
   if not Session.Ready() then return end -- C2SD-T45
   if not killedByPlayer(evt) then return end
-  local key = entityKey(npc)
+  local key = PlayerGlue.EntityKey(npc)
   if key ~= nil then
     if MeterDriver.counted[key] then return end
     MeterDriver.counted[key] = true

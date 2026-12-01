@@ -28,6 +28,7 @@
 -- never lifts off or hits the time cap is not a landing and still aborts to NONE.
 
 local Dive = require("modules/Dive")
+local PlayerGlue = require("modules/PlayerGlue") -- C2SD-T96
 
 local DiveDriver = {
   dive = Dive.new(),
@@ -35,7 +36,7 @@ local DiveDriver = {
   lastEnd = nil, -- { reason, time } of the most recent dive, for the overlay
   lastError = nil,
   impulseOk = nil, -- whether the last impulse was queued successfully
-  -- Ground check, injected from modules/Input.lua so both use one definition of "grounded".
+  -- Ground check, injected from modules/PlayerGlue.lua so every mechanic uses one definition of "grounded".
   isGrounded = function() return true end,
   -- C2SD-T10: whether a movement input is held right now (held, magnitude), injected from the
   -- combo detector, which tracks MoveX/MoveY at all times.
@@ -52,14 +53,6 @@ function DiveDriver.AddLandingListener(fn)
   table.insert(DiveDriver.landingListeners, fn)
 end
 
-local function cameraForward(player)
-  local ok, fwd = pcall(function() return Game.GetCameraSystem():GetActiveCameraForward() end)
-  if ok and fwd ~= nil then return fwd.x, fwd.y end
-  ok, fwd = pcall(function() return player:GetWorldForward() end)
-  if ok and fwd ~= nil then return fwd.x, fwd.y end
-  return nil, nil
-end
-
 -- C2SD-T50: V counts as airborne this far above the launch point (m), or falling faster than
 -- this (m/s, game time).
 local AIR_HEIGHT = 0.08
@@ -71,21 +64,10 @@ local AIR_STILL_SPEED = 0.3
 local LAND_STILL_SEC = 0.1
 
 local function queueImpulse(player, x, y, z)
-  local ok, err = pcall(function()
-    local evt = PSMImpulse.new()
-    evt.id = "impulse"
-    evt.impulse = Vector4.new(x, y, z, 0)
-    player:QueueEvent(evt)
-  end)
+  local ok, err = PlayerGlue.QueueImpulse(player, x, y, z)
   DiveDriver.impulseOk = ok
   if not ok then DiveDriver.lastError = "impulse: " .. tostring(err) end
   return ok
-end
-
-local function worldPosition(player)
-  local ok, pos = pcall(function() return player:GetWorldPosition() end)
-  if ok and pos ~= nil then return { x = pos.x, y = pos.y, z = pos.z } end
-  return nil
 end
 
 -- Called from the combo listener. Returns true when a dive started.
@@ -98,7 +80,7 @@ function DiveDriver.Start(machine, trigger)
   local player = Game.GetPlayer()
   if player == nil then return false end
 
-  local fx, fy = cameraForward(player)
+  local fx, fy = PlayerGlue.CameraForward(player)
   if fx == nil then
     DiveDriver.lastError = "no camera heading"
     return false
@@ -115,7 +97,7 @@ function DiveDriver.Start(machine, trigger)
     machine:Fire("abort", "impulse failed")
     return false
   end
-  DiveDriver.lastPos = worldPosition(player)
+  DiveDriver.lastPos = PlayerGlue.WorldPosition(player)
   -- C2SD-T50: the launch height, for the physical airborne check in Update.
   DiveDriver.launchZ = DiveDriver.lastPos and DiveDriver.lastPos.z or nil
   DiveDriver.wasFalling = false -- C2SD-T63
@@ -145,7 +127,7 @@ function DiveDriver.Update(machine, deltaTime)
 
   -- Direction lock: estimate V's horizontal velocity from the frame's movement and push back
   -- onto the locked line.
-  local pos = worldPosition(player)
+  local pos = PlayerGlue.WorldPosition(player)
   local vz = nil
   if pos and DiveDriver.lastPos and deltaTime and deltaTime > 0 then
     local vx = (pos.x - DiveDriver.lastPos.x) / deltaTime
