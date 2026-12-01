@@ -45,7 +45,8 @@ Inherits `MindAttic.HouseRules.md` by reference.
 2. {#C2SD-LAW-2} No per-frame pushes on V: one launch impulse, then the game's arc (C2SD-T61 to T63).
 3. {#C2SD-LAW-3} Every effect (slow-mo, FOV, muffle, headshot bonus) is reverted on every exit path.
 4. {#C2SD-LAW-4} Optional dependencies compile to nothing when absent (`@if(ModuleExists(...))`).
-5. {#C2SD-LAW-5} The pre-commit hook rebuilds `dist/` whenever mod files change; the zip comes from the git index.
+5. {#C2SD-LAW-5} The pre-commit hook rebuilds `dist/` whenever mod files change; the zip comes from the git index. A post-commit hook re-stages
+   the zip after a path commit (`git commit -- <paths>`), so the real index never holds a stale one (C2SD-T102).
 
 ## 6. Verified state {#C2SD-§6}
 - Gameplay C2SD-T4 to T16 and later passes implemented; MP2 alignment C2SD-T61 to T68; held-key release fix

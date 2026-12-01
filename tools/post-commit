@@ -1,0 +1,16 @@
+#!/bin/sh
+# ShootDodge post-commit hook (C2SD-T102): pre-commit adds the rebuilt zip to the commit's own index.
+# With `git commit -- <paths>` that is a temporary index, so the real index keeps the old zip staged,
+# a change that would revert the new one on the next commit. Re-stage every dist zip whose file now
+# matches HEAD, so the index agrees with the commit. Install: tools/install-hooks.ps1.
+
+root=$(git rev-parse --show-toplevel)
+for zip in "$root"/dist/ShootDodge-*.zip; do
+  [ -f "$zip" ] || continue
+  rel=${zip#$root/}
+  head=$(git rev-parse -q --verify "HEAD:$rel" 2>/dev/null) || continue
+  [ "$head" = "$(git hash-object -- "$zip")" ] || continue
+  [ "$head" = "$(git rev-parse -q --verify ":$rel" 2>/dev/null)" ] && continue
+  git add -- "$zip"
+done
+exit 0
