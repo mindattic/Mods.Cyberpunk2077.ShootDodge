@@ -53,11 +53,19 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 - **S1.1.6 Low flat dive** — C2SD-T65 — built. Evidence: c3d5ad0.
 - **S1.1.7 Land on feet, momentum kept** — C2SD-T62 — built.
 - **S1.1.8 Optional lie-and-fire landing** — C2SD-T68 — built. Evidence: 403766f.
+- **Remove the dead mid-air pushes (debt)** — C2SD-T100 — built. Evidence: 6ed83ad.
 
 #### F1.2 Weapons in the dive — C2SD-T90 — built
 - **S1.2.1 Every ranged weapon** — C2SD-T57 — built. Hip fire or ADS; melee and unarmed stay blocked.
 - **S1.2.2 Double Trouble dual pistols** — C2SD-T30 — built.
 - **S1.2.3 Lethal headshots mid-dive** — C2SD-T56 — built. Removed the frame the dive ends.
+
+- **Membrane: the mod runs as one** — C2SD-T95 — built. Evidence: 403766f, b40eafb (`init.lua`, `Session.lua`): one
+  state machine, one frame order and one real-save gate join E1, E2 and E3.
+- **One player glue module (debt)** — C2SD-T96 — built. Evidence: 77024df (`PlayerGlue.lua`).
+- **Each driver draws its own overlay section (debt)** — C2SD-T97 — built. Evidence: 7368610.
+- **Split the redscript key listener (debt)** — C2SD-T101 — MS-87. The `/` key and the Shootdodge's Shift read in
+  their own systems; needs a redscript compile against the game.
 
 ### E2. Bullet time — C2SD-T91 — built
 #### F2.1 Slow-mo and the hourglass — C2SD-T92 — built
@@ -109,3 +117,4 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 |---|---|---|
 | 2026-11-30 | Specification written from the overview, BIBLE, DESIGN, NEXUS_PAGE, TESTING and the ticket history; the finished mod is the 3.0.0 release. | MAT-T400 |
 | 2026-11-30 | MAT-T462 single-source pass: 0 renamed, 0 buckets dissolved, 0 requires added, 0 platform re-points | MAT-T474 |
+| 2026-11-30 | Build-up comb (MAT-T484): the composition root and session gate recorded as the built membrane joining E1 to E3 (C2SD-T95); debt C2SD-T96 (copied game reads), C2SD-T97 (every overlay panel in init.lua), C2SD-T100 (dead per-frame pushes), C2SD-T101 (two inputs in one redscript system) | C2SD-T95 |
