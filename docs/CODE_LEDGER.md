@@ -5,7 +5,7 @@ Every tracked source file and the ticket in this repo's tree that accounts for i
 `powershell -File MindAttic.Agency/shared/buildup/code-ledger.ps1 -Repo Mods.Cyberpunk2077.ShootDodge`. Rows marked `assigned`
 are written by agents and kept on regeneration; a folder row (ending in `/`) covers every file under it.
 
-**Accounted: 32 of 32 files (100%).** Unseated: 0. Unaccounted: 0.
+**Accounted: 33 of 33 files (100%).** Unseated: 0. Unaccounted: 0.
 
 ## Assigned
 
@@ -42,6 +42,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `r6/scripts/ShootDodge/ShootDodgePhone.reds` | C2SD-T94 | assigned | the phone contact (S3.1.2) and its Phone Extension guard (S3.1.3) |
 | `tools/install-hooks.ps1` | C2SD-T70 | assigned | installs the pre-commit hook |
 | `tools/package.ps1` | C2SD-T27 | assigned | the Vortex-ready zip (S3.1.2) |
+| `tools/post-commit` | C2SD-T70 | assigned | re-stages the zip after a path commit (C2SD-T102) |
 | `tools/pre-commit` | C2SD-T70 | assigned | rebuilds the zip on every mod commit |
 
 ## Every file
@@ -79,4 +80,5 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `r6/scripts/ShootDodge/ShootDodgePhone.reds` | accounted | C2SD-T94 | assigned |  |
 | `tools/install-hooks.ps1` | accounted | C2SD-T70 | assigned |  |
 | `tools/package.ps1` | accounted | C2SD-T27 | assigned |  |
+| `tools/post-commit` | accounted | C2SD-T70 | assigned |  |
 | `tools/pre-commit` | accounted | C2SD-T70 | assigned |  |
