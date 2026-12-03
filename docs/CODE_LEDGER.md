@@ -2,7 +2,7 @@
 
 Every tracked source file and the ticket in this repo's tree that accounts for it (MAT-T484; method:
 `mindattic-agent-standard/docs/build-up.md`). Regenerate with
-`powershell -File MindAttic.Agency/shared/buildup/code-ledger.ps1 -Repo Mods.Cyberpunk2077.ShootDodge`. Rows marked `assigned`
+`tickets ledger Mods.Cyberpunk2077.ShootDodge`. Rows marked `assigned`
 are written by agents and kept on regeneration; a folder row (ending in `/`) covers every file under it.
 
 **Accounted: 33 of 33 files (100%).** Unseated: 0. Unaccounted: 0.
