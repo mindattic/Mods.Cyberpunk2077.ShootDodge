@@ -12,11 +12,11 @@ no new meshes, no animation edits.
 ## Status
 
 3.0.0 is ready to publish: every gameplay ticket is implemented, `dist/ShootDodge-3.0.0.zip` is built,
-and the Nexus Mods page text, changelog included, is ready in [`docs/NEXUS_PAGE.md`](docs/NEXUS_PAGE.md).
+and the Nexus Mods page text, changelog included, is ready in [`docs/NEXUS_PAGE.md`](NEXUS_PAGE.md).
 It is not published yet (C2SD-T84 waits for the owner to create the page). Before uploading, play it
-once through [`docs/TESTING.md`](docs/TESTING.md) and note each result in its table: the build-up
-refactors (C2SD-T96, C2SD-T97, C2SD-T100) went into the 3.0.0 zip after its last in-game run. Design notes and the Max Payne 2 research live in [`docs/DESIGN.md`](docs/DESIGN.md);
-[`docs/USER_STORIES.md`](docs/USER_STORIES.md) is the generated ticket log.
+once through [`docs/TESTING.md`](TESTING.md) and note each result in its table: the build-up
+refactors (C2SD-T96, C2SD-T97, C2SD-T100) went into the 3.0.0 zip after its last in-game run. Design notes and the Max Payne 2 research live in [`docs/DESIGN.md`](DESIGN.md);
+[`docs/USER_STORIES.md`](USER_STORIES.md) is the generated ticket log.
 
 ## Scope
 
@@ -207,7 +207,7 @@ input action (`r6/input/ShootDodge.xml`) on that key, on foot only. No vanilla c
 (checked against the game's `inputUserMappings.xml`), so it does nothing else. Without Input Loader, or to use another key, open the CET overlay, go to the
 **Bindings** tab, find **ShootDodge** and bind **Bullet-time mode (Max Payne 2, toggle)** (CET gives
 mods no way to ship a default key, so that binding starts empty; any other key nothing binds works too). Binding `/` there as well is harmless: one press toggles once. **Do not bind it
-to V**: V is the vehicle summon in the base game. See [`docs/DESIGN.md`](docs/DESIGN.md) for how the
+to V**: V is the vehicle summon in the base game. See [`docs/DESIGN.md`](DESIGN.md) for how the
 key was chosen.
 Pressing it starts the mode, pressing it again stops it. The overlay's **Start/Stop bullet-time
 mode** button does the same. Like the dive's slow-mo, the mode refuses to start when the
@@ -237,7 +237,7 @@ pair up as twin pistols (see [Dual pistols](#dual-pistols-the-max-payne-way-reco
   overlay says which, and **Check loadout now** (or the next load) gives only what is missing.
 - Limits: Cyberpunk has **no tie slot**, so there is no tie. Without Double Trouble, "twin" means
   one Lexington in hand and one on the weapon wheel. The coat colour is a best match; see
-  [`docs/DESIGN.md`](docs/DESIGN.md) for the research and the runners-up.
+  [`docs/DESIGN.md`](DESIGN.md) for the research and the runners-up.
 
 ### Text from Max Payne
 
@@ -247,7 +247,7 @@ thread is a string of texts in Max's own over-the-top noir narration that explai
 Shootdodge (Shift + Space, direction, the slow-mo, the landing, shooting, binding the
 Bullet Time hotkey and the hourglass), woven around 25 genuine lines from *Max Payne* and *Max Payne
 2*, each checked word for word against its source (the list is in
-[`docs/DESIGN.md`](docs/DESIGN.md#in-game-text-message-c2sd-t27)).
+[`docs/DESIGN.md`](DESIGN.md#in-game-text-message-c2sd-t27)).
 
 - The contact uses the phone's existing "unknown" avatar; no new art.
 - The notification pops only once per save: a quest fact (`shootdodge_intro_message`) records it, so
@@ -343,7 +343,7 @@ runtime files are in `.gitignore`. A quick syntax check of each Lua file is `lua
 
 ## Testing
 
-[`docs/TESTING.md`](docs/TESTING.md) is the full in-game checklist (male and female V where it
+[`docs/TESTING.md`](TESTING.md) is the full in-game checklist (male and female V where it
 matters), with a Results table.
 
 ## Repository layout
