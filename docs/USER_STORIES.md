@@ -141,3 +141,6 @@ _Nothing recorded yet._
 | C2SD-T103 | 2026-12-03 | chore | closed | Commit the regenerated docs/CODE_LEDGER.md before the workspace reset (MAT-T541) | e9f8fff |
 | C2SD-T104 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
 | C2SD-T105 | 2026-12-03 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| C2SD-T106 | 2026-12-23 | fix | closed | docs/overview.md: links with code in their text still point from the repo root (docs/docs/...), so they are broken | d56b8a6 |
+| C2SD-T107 | 2026-12-23 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| C2SD-T108 | 2026-12-23 | feature | open | Intake works as one: wire its features together and prove the epic's acceptance end to end | — |
